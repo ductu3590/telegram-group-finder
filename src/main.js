@@ -7,20 +7,23 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let rows = [], visible = [], sortKey = "score", sortDir = -1, stopFlag = false, running = false, lastKeywords = [];
 
-// ------------------------------------------------------------------ tabs
-function showTab(name) {
-  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("hidden", t.id !== "tab-" + name));
-  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+// ------------------------------------------------------------------ luồng: đăng nhập → tìm kiếm → kết quả
+function showView(name) {
+  $("view-login").classList.toggle("hidden", name !== "login");
+  $("view-app").classList.toggle("hidden", name !== "app");
+  window.scrollTo(0, 0);
 }
-document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
-document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); showTab(a.dataset.goto); }));
+function showResults(scroll) {
+  $("results").classList.toggle("hidden", !rows.length);
+  render(); updateMeta();
+  if (scroll && rows.length) $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 function setMsg(text, kind = "err") { $("login-msg").textContent = text; $("login-msg").className = "msg " + kind; }
 
 function setLoggedIn(me) {
   const name = me ? [me.firstName, me.lastName].filter(Boolean).join(" ") : "";
   $("who").innerHTML = me ? `Đã đăng nhập: <b>${esc(name)}</b>${me.username ? " @" + esc(me.username) : ""} · <a href="#" id="btn-logout">Đăng xuất</a>` : "";
-  $("nav-search").disabled = !me;
   $("btn-send").disabled = !me;
   if (me) $("btn-logout").addEventListener("click", async (e) => {
     e.preventDefault();
@@ -58,7 +61,7 @@ $("btn-send-code").addEventListener("click", async () => {
     });
     setMsg("Đăng nhập thành công.", "ok");
     setLoggedIn(me);
-    showTab("search");
+    showView("app");
   } catch (e) {
     setMsg(tg.friendlyError(e.errorMessage || e.message || String(e)));
     ["step-phone", "step-code", "step-pw"].forEach((s) => $(s).classList.toggle("hidden", s !== "step-phone"));
@@ -89,7 +92,7 @@ $("btn-run").addEventListener("click", async () => {
     store.setResults({ at: Date.now(), keywords, rows });
     const kept = rows.filter((r) => !r.excluded);
     $("job-status").textContent = `Xong: ${kept.length}/${rows.length} đạt bộ lọc.`;
-    render(); updateMeta();
+    showResults(true);
     if ($("send_when_done").checked && kept.length) {
       const n = await tg.sendToSaved(kept, `Kết quả tìm: ${keywords.slice(0, 3).join(", ")}`, await xlsxBlob(rows), log);
       log(`Đã gửi ${n} tin + file Excel về Saved Messages.`);
@@ -163,17 +166,17 @@ $("btn-wipe").addEventListener("click", async (e) => {
 // ------------------------------------------------------------------ khởi động
 (async () => {
   const saved = store.getResults();
-  if (saved) { rows = saved.rows; render(); }
+  if (saved) rows = saved.rows;
   updateMeta();
   const api = store.getApi();
   if (api) { $("api_id").value = api.apiId; $("api_hash").value = api.apiHash; $("remember").checked = store.remembered(); }
   if (store.getSession()) {
-    showTab("login"); setMsg("Đang khôi phục phiên đăng nhập…", "ok");
+    showView("login"); setMsg("Đang khôi phục phiên đăng nhập…", "ok");
     try {
       const me = await tg.resume();
-      if (me) { setLoggedIn(me); setMsg("", "ok"); showTab("search"); return; }
+      if (me) { setLoggedIn(me); setMsg("", "ok"); showView("app"); showResults(false); return; }
       setMsg("Phiên đã hết hạn, đăng nhập lại.");
     } catch (e) { setMsg("Không khôi phục được phiên: " + (e.errorMessage || e.message)); }
-  } else showTab(api ? "login" : "guide");
+  } else showView("login");
   setLoggedIn(null);
 })();

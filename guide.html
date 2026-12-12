@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Hướng dẫn · Telegram Group Finder</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+  <h1>Telegram Group Finder · Hướng dẫn</h1>
+  <a href="/" class="right">← Về trang đăng nhập</a>
+</header>
+<main>
+<section class="card guide">
+  <h2>Tool này làm gì?</h2>
+  <p>Tìm các <b>nhóm và kênh Telegram công khai</b> theo từ khóa (ví dụ "facebook ads"), rồi lập bảng: số thành viên, mức hoạt động, nhóm có cho đăng quảng cáo không. Tool <b>chỉ đọc</b>: không tham gia nhóm, không gửi tin vào nhóm. Anh có thể gửi danh sách kết quả về <b>Saved Messages</b> (Tin nhắn đã lưu) của chính mình.</p>
+
+  <div class="note">
+    <b>Dữ liệu của anh nằm ở đâu?</b> Toàn bộ tool chạy ngay trên trình duyệt này. Trình duyệt kết nối thẳng tới máy chủ Telegram.
+    API ID/Hash, số điện thoại, mã OTP, phiên đăng nhập và kết quả <b>chỉ lưu trong trình duyệt của anh</b>. Máy chủ của trang web chỉ gửi file giao diện, không nhận và không lưu bất kỳ dữ liệu nào.
+  </div>
+
+  <h2>Bước 1: Đăng ký API Telegram (làm một lần, khoảng 3 phút)</h2>
+  <ol>
+    <li>Mở <a href="https://my.telegram.org" target="_blank" rel="noopener noreferrer">my.telegram.org</a> trên máy tính.</li>
+    <li>Nhập số điện thoại Telegram dạng quốc tế, ví dụ <code>+84912345678</code>, bấm <i>Next</i>.</li>
+    <li>Telegram gửi một mã xác nhận <b>vào app Telegram</b> (không phải SMS). Nhập mã đó, bấm <i>Sign In</i>.</li>
+    <li>Chọn <b>API development tools</b>.</li>
+    <li>Điền form tạo ứng dụng:
+      <ul>
+        <li><b>App title</b>: tên tùy ý, ví dụ <code>Group Finder</code></li>
+        <li><b>Short name</b>: 5 đến 32 ký tự chữ/số, ví dụ <code>groupfinder01</code></li>
+        <li><b>URL</b>: có thể bỏ trống</li>
+        <li><b>Platform</b>: chọn <i>Web</i></li>
+        <li><b>Description</b>: mô tả ngắn, ví dụ <code>Tìm nhóm công khai</code></li>
+      </ul>
+      Bấm <i>Create application</i>.</li>
+    <li>Trang hiện ra <b>App api_id</b> (một dãy số) và <b>App api_hash</b> (dãy 32 ký tự). Chép hai giá trị này để dùng ở bước 2.</li>
+  </ol>
+  <p class="muted">Nếu bấm Create bị báo "ERROR", thường là do trình chặn quảng cáo hoặc VPN. Tắt chúng, đổi Short name khác rồi thử lại.</p>
+  <div class="note warn">
+    <b>Giữ bí mật api_hash và mã OTP.</b> Không gửi cho ai, kể cả người tự xưng là quản trị trang này. Telegram không bao giờ hỏi lại mã OTP qua tin nhắn.
+  </div>
+
+  <h2>Bước 2: Đăng nhập ở trang chủ</h2>
+  <ol>
+    <li>Về <a href="/">trang chủ</a>, nhập <i>API ID</i>, <i>API Hash</i> và số điện thoại (<code>+84…</code>), bấm <b>Gửi mã</b>.</li>
+    <li>Mở app Telegram, tin nhắn từ tài khoản <b>Telegram</b> chính thức sẽ có mã 5 chữ số. Nhập mã vào trang này.</li>
+    <li>Nếu tài khoản bật <b>xác minh 2 bước</b>, nhập thêm mật khẩu 2 bước.</li>
+  </ol>
+  <p>Telegram sẽ báo "đăng nhập mới từ Telegram Group Finder (web)". Đó là trang này. Anh có thể đăng xuất bất cứ lúc nào bằng nút <b>Đăng xuất</b>, hoặc trong app Telegram: <i>Cài đặt → Thiết bị</i>.</p>
+
+  <h2>Bước 3: Tìm và lọc</h2>
+  <p>Nhập từ khóa, bấm <b>Bắt đầu tìm</b>. Mỗi từ khóa Telegram chỉ trả khoảng vài chục kết quả, nên nhập nhiều cách gọi khác nhau để phủ rộng. Kết quả lọc được theo chính sách quảng cáo, mức hoạt động, số thành viên, rồi tải Excel/CSV hoặc gửi về Saved Messages.</p>
+
+  <div class="note warn">
+    <b>Khuyến nghị dùng tài khoản phụ.</b> Tool đã giãn tốc độ và tự dừng khi Telegram yêu cầu chờ quá lâu, nhưng tìm quá nhiều trong thời gian ngắn vẫn có thể bị giới hạn tạm thời. Không dùng danh sách này để spam: tự động join nhóm và gửi tin hàng loạt vi phạm điều khoản Telegram và dễ khiến tài khoản bị khóa.
+  </div>
+
+  <h2>Dùng danh sách thế nào cho hiệu quả</h2>
+  <ul>
+    <li><b>Nhóm "cho phép"</b>: vào bằng tay, đọc nội quy, đăng bài có giá trị kèm link bot của anh.</li>
+    <li><b>Nhóm/kênh "trả phí/liên hệ admin"</b>: nhắn admin mua bài ghim hoặc bài tài trợ.</li>
+    <li><b>Nhóm "cấm"</b>: đừng quảng cáo; tham gia trả lời câu hỏi để khách tự tìm đến.</li>
+    <li><b>Telegram Ads</b> (ads.telegram.org): chạy quảng cáo trong các kênh lớn, trỏ thẳng về bot.</li>
+  </ul>
+  <p style="margin-top:20px"><a href="/" class="btn">Đã có API ID/Hash, về trang đăng nhập</a></p>
+</section>
+</main>
+</body>
+</html>

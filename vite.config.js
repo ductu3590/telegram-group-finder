@@ -9,5 +9,7 @@ export default defineConfig({
     alias: { crypto: fileURLToPath(new URL("./node_modules/telegram/crypto/crypto.js", import.meta.url)) },
   },
   plugins: [nodePolyfills({ include: ["buffer", "os", "util", "events", "process"], globals: { Buffer: true, process: true, global: true } })],
-  build: { target: "es2020", chunkSizeWarningLimit: 4000, sourcemap: false },
+  build: {
+    rollupOptions: { input: { main: fileURLToPath(new URL("./index.html", import.meta.url)), guide: fileURLToPath(new URL("./guide.html", import.meta.url)) } },
+    target: "es2020", chunkSizeWarningLimit: 4000, sourcemap: false },
 });

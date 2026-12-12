@@ -3,14 +3,13 @@
 body { margin:0; font:14px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
 header { background:var(--card); border-bottom:1px solid var(--line); padding:10px 24px; display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
 header h1 { font-size:18px; margin:0; }
-nav { display:flex; gap:4px; }
-nav button { background:transparent; color:var(--text); padding:6px 12px; }
-nav button.active { background:#e8f1fa; color:var(--accent); font-weight:600; }
-#who { margin-left:auto; }
+.right { margin-left:auto; }
 main { max-width:1400px; margin:0 auto; padding:20px 24px; }
 .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 24px; }
 .card h2 { font-size:16px; margin:18px 0 8px; } .card h2:first-child { margin-top:0; }
-#tab-guide { max-width:860px; }
+.guide, .narrow { max-width:860px; margin:0 auto; }
+main > * + *, #view-app > * + * { margin-top:16px; }
+a.btn { display:inline-block; background:var(--accent); color:#fff; padding:8px 16px; border-radius:6px; }
 .note { background:#eef6fc; border-left:4px solid var(--accent); padding:10px 14px; border-radius:6px; margin:12px 0; }
 .note.warn { background:#fff7ed; border-color:var(--warn); }
 .row { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }

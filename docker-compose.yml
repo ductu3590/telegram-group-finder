@@ -1,17 +1,11 @@
+# Mặc định: chạy SAU Nginx có sẵn trên máy chủ.
+# Container chỉ mở cổng nội bộ 127.0.0.1:8088 (HTTP); Nginx lo domain + HTTPS.
+# Máy chủ KHÔNG có web server nào khác? Dùng: docker compose -f docker-compose.standalone.yml up -d --build
 services:
   web:
     build: .
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"     # HTTP/3
+      - "127.0.0.1:${PORT:-8088}:80"
     environment:
-      DOMAIN: ${DOMAIN:-tele.soccernow.net}
-    volumes:
-      - caddy_data:/data      # chỉ chứa chứng chỉ HTTPS, không có dữ liệu người dùng
-      - caddy_config:/config
-
-volumes:
-  caddy_data:
-  caddy_config:
+      DOMAIN: ":80"          # Caddy chỉ phục vụ HTTP nội bộ, không xin chứng chỉ
