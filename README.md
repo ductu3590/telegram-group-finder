@@ -9,30 +9,47 @@ Bản này dành cho máy chủ riêng, nhiều người dùng chung qua `https:
 - Toàn bộ logic chạy **trên trình duyệt** người dùng bằng [GramJS](https://github.com/gram-js/gramjs). Trình duyệt kết nối thẳng tới Telegram qua WebSocket (`wss://*.web.telegram.org`).
 - Máy chủ chỉ là **Caddy phục vụ file tĩnh** (HTML/JS/CSS). Không có backend, database hay API.
 - API ID/Hash, số điện thoại, OTP, phiên đăng nhập, kết quả và cache đều lưu trong `localStorage` của trình duyệt (hoặc `sessionStorage` nếu bỏ tick "Ghi nhớ"). Người dùng xóa được bằng nút **Đăng xuất** hoặc **Xóa toàn bộ dữ liệu**.
-- Caddy không bật access log, nên máy chủ không lưu IP hay lịch sử truy cập. Volume `caddy_data` chỉ chứa chứng chỉ HTTPS.
+- Caddy và mẫu cấu hình Nginx đều tắt access log, nên máy chủ không lưu IP hay lịch sử truy cập.
 - Header CSP chỉ cho trang kết nối tới chính nó và `*.web.telegram.org`, nên mã trên trang không thể gửi dữ liệu đi nơi khác.
 
 ## Triển khai trên máy chủ
 
-Yêu cầu: máy chủ Linux có Docker + Docker Compose, mở cổng 80 và 443.
+### Cách A: máy chủ đã có Nginx (mặc định)
 
-1. Trỏ DNS: tạo bản ghi **A** `tele.soccernow.net` → IP máy chủ (nếu dùng Cloudflare, để chế độ **DNS only** lúc xin chứng chỉ lần đầu, hoặc dùng SSL mode *Full (strict)*).
-2. Chép thư mục này lên máy chủ, rồi:
-   ```bash
-   cp .env.example .env        # sửa DOMAIN nếu cần
-   docker compose up -d --build
-   ```
-3. Mở `https://tele.soccernow.net`. Caddy tự xin và gia hạn chứng chỉ Let's Encrypt; HTTP tự chuyển sang HTTPS.
+Container chỉ mở cổng nội bộ `127.0.0.1:8088`; Nginx nhận domain và lo HTTPS.
 
-Cập nhật phiên bản mới: chép đè file rồi `docker compose up -d --build`.
-
-### Máy chủ đã có Nginx / reverse proxy khác chiếm cổng 80/443
-
-Build file tĩnh rồi cho Nginx phục vụ thư mục `dist/`:
 ```bash
-docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
+git clone https://github.com/ductu3590/telegram-group-finder.git
+cd telegram-group-finder
+cp .env.example .env
+docker compose up -d --build
+curl -I http://127.0.0.1:8088        # phải trả về HTTP/1.1 200
+
+# Cấu hình Nginx cho domain
+sudo cp deploy/nginx-tele.soccernow.net.conf /etc/nginx/sites-available/tele.soccernow.net
+sudo ln -s /etc/nginx/sites-available/tele.soccernow.net /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+
+# Thêm HTTPS (Let's Encrypt). Cần bản ghi A trỏ về IP máy chủ và cổng 80/443 mở ra Internet.
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d tele.soccernow.net --redirect
 ```
-Trỏ `root` của server block `tele.soccernow.net` vào `dist/`, thêm `try_files $uri /index.html;`, tắt `access_log off;`, và chép header CSP trong `Caddyfile` sang `add_header`.
+
+Nếu domain đi qua **Cloudflare Tunnel** thay vì mở cổng: bỏ bước Nginx/certbot, trỏ public hostname `tele.soccernow.net` của tunnel về `http://localhost:8088`. Cloudflare tự lo HTTPS.
+
+### Cách B: máy chủ không có web server nào khác
+
+```bash
+cp .env.example .env
+docker compose -f docker-compose.standalone.yml up -d --build
+```
+Caddy chiếm cổng 80/443 và tự xin chứng chỉ HTTPS cho `DOMAIN`.
+
+### Cập nhật phiên bản mới
+
+```bash
+git pull && docker compose up -d --build
+```
 
 ## Chạy thử trên máy cá nhân
 
@@ -57,7 +74,10 @@ Trang `/guide.html` (link "Hướng dẫn" trên trang chủ, mở tab mới): �
 | `src/core.js` | Chấm điểm liên quan, nhận diện chính sách quảng cáo |
 | `src/store.js` | Lưu trữ trong trình duyệt |
 | `src/export.js` | Xuất Excel/CSV ngay trên trình duyệt |
-| `Dockerfile`, `Caddyfile`, `docker-compose.yml` | Build tĩnh + Caddy HTTPS |
+| `Dockerfile`, `Caddyfile` | Build tĩnh + Caddy phục vụ file |
+| `docker-compose.yml` | Chạy sau Nginx (cổng 127.0.0.1:8088) |
+| `docker-compose.standalone.yml` | Chạy độc lập, Caddy tự lo HTTPS |
+| `deploy/nginx-tele.soccernow.net.conf` | Mẫu cấu hình Nginx |
 | `legacy-python/` | Bản Python cũ (chạy cục bộ một người dùng), giữ để tham khảo |
 
 ## Lưu ý
