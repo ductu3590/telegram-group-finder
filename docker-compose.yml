@@ -1,0 +1,17 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"     # HTTP/3
+    environment:
+      DOMAIN: ${DOMAIN:-tele.soccernow.net}
+    volumes:
+      - caddy_data:/data      # chỉ chứa chứng chỉ HTTPS, không có dữ liệu người dùng
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,23 @@
+services:
+  web:
+    build: .
+    env_file: .env
+    ports:
+      - "127.0.0.1:8000:8000"   # chỉ mở trên máy anh; muốn mở ra mạng LAN thì bỏ 127.0.0.1 và đặt WEB_PASSWORD
+    volumes:
+      - ./data:/app/data        # session đăng nhập + cache (giữ bí mật)
+      - ./output:/app/output    # file CSV/XLSX kết quả
+    restart: unless-stopped
+
+  cli:                          # tùy chọn: chạy bằng dòng lệnh
+    build: .
+    profiles: ["cli"]
+    env_file: .env
+    stdin_open: true
+    tty: true
+    entrypoint: ["python", "finder.py"]
+    command: ["--keywords-file", "keywords.txt"]
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./keywords.txt:/app/keywords.txt

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telegram Group Finder</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7280; --line:#e5e7eb; --accent:#2481cc; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { font-size:18px; margin:0; }
+  main { max-width:1400px; margin:0 auto; padding:20px 24px; display:grid; gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 20px; }
+  .card h2 { font-size:15px; margin:0 0 12px; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:end; }
+  label { display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--muted); }
+  input, select, textarea { font:inherit; padding:7px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--text); }
+  textarea { width:100%; min-height:110px; resize:vertical; }
+  button { font:inherit; padding:8px 16px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  button.secondary { background:#eef2f7; color:var(--text); }
+  button:disabled { opacity:.5; cursor:default; }
+  .muted { color:var(--muted); }
+  .err { color:var(--bad); }
+  .hidden { display:none !important; }
+  .check { flex-direction:row; align-items:center; gap:6px; color:var(--text); font-size:13px; }
+  #log { background:#0f172a; color:#cbd5e1; font:12px/1.5 ui-monospace, Menlo, Consolas, monospace; padding:10px 12px; border-radius:6px; max-height:180px; overflow:auto; white-space:pre-wrap; margin-top:12px; }
+  .table-wrap { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:6px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { position:sticky; top:0; background:#f1f5f9; cursor:pointer; white-space:nowrap; user-select:none; }
+  td.num { text-align:right; font-variant-numeric: tabular-nums; }
+  td.about { max-width:420px; color:var(--muted); }
+  a { color:var(--accent); text-decoration:none; }
+  .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; white-space:nowrap; }
+  .t-ok { background:#dcfce7; color:var(--ok); } .t-paid { background:#fef3c7; color:var(--warn); }
+  .t-bad { background:#fee2e2; color:var(--bad); } .t-unk { background:#f1f5f9; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Telegram Group Finder</h1>
+  <div id="who" class="muted"></div>
+</header>
+<main>
+  <!-- Đăng nhập -->
+  <section id="login" class="card hidden">
+    <h2>Đăng nhập Telegram</h2>
+    <p class="muted">Đăng nhập một lần bằng tài khoản Telegram của anh. Phiên được lưu trên máy anh (thư mục <code>data/</code>). Nên dùng tài khoản phụ.</p>
+    <div class="row" id="step-phone">
+      <label>Số điện thoại<input id="phone" placeholder="+84912345678"></label>
+      <button onclick="sendCode()">Gửi mã</button>
+    </div>
+    <div class="row hidden" id="step-code">
+      <label>Mã OTP (xem trong app Telegram)<input id="code" inputmode="numeric"></label>
+      <label id="pw-wrap" class="hidden">Mật khẩu 2 lớp<input id="password" type="password"></label>
+      <button onclick="verify()">Xác nhận</button>
+    </div>
+    <p id="login-msg" class="err"></p>
+  </section>
+
+  <section id="config-err" class="card hidden"><p class="err" id="config-msg"></p></section>
+
+  <!-- Tìm kiếm -->
+  <section id="search" class="card hidden">
+    <h2>Tìm nhóm/kênh</h2>
+    <label>Từ khóa (mỗi dòng một từ, hoặc phân tách bằng dấu phẩy)
+      <textarea id="keywords">facebook ads
+fb ads
+meta ads
+quảng cáo facebook
+chạy ads</textarea></label>
+    <div class="row" style="margin-top:12px">
+      <label>Loại<select id="type"><option value="all">Tất cả</option><option value="group">Chỉ nhóm</option><option value="channel">Chỉ kênh</option></select></label>
+      <label>Thành viên tối thiểu<input id="min_members" type="number" value="0" min="0" style="width:120px"></label>
+      <label>Điểm liên quan tối thiểu<input id="min_score" type="number" value="0" min="0" style="width:120px"></label>
+      <label>Số tin đọc để đo hoạt động<input id="sample" type="number" value="30" min="0" max="100" style="width:120px"></label>
+      <label class="check"><input id="no_details" type="checkbox"> Tìm nhanh (bỏ mô tả/hoạt động)</label>
+      <label class="check"><input id="no_expand" type="checkbox"> Không thêm biến thể không dấu</label>
+      <label class="check"><input id="send_when_done" type="checkbox"> Gửi kết quả về Telegram của tôi khi xong</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="btn-run" onclick="runSearch()">Bắt đầu tìm</button>
+      <button id="btn-stop" class="secondary hidden" onclick="stopSearch()">Dừng</button>
+      <span id="job-status" class="muted"></span>
+    </div>
+    <div id="log" class="hidden"></div>
+  </section>
+
+  <!-- Kết quả -->
+  <section id="results" class="card hidden">
+    <div class="row" style="justify-content:space-between; margin-bottom:12px">
+      <h2 style="margin:0">Kết quả <span id="count" class="muted"></span></h2>
+      <div class="row">
+        <button id="btn-send" onclick="sendTg()">Gửi các mục đang hiện về Telegram</button>
+        <button class="secondary" onclick="dl('xlsx')">Tải Excel</button>
+        <button class="secondary" onclick="dl('csv')">Tải CSV</button>
+      </div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <label>Lọc chữ<input id="f-text" placeholder="tên, mô tả, username" oninput="render()"></label>
+      <label>Quảng cáo<select id="f-ads" onchange="render()"><option value="">Tất cả</option><option>cho phép</option><option>trả phí/liên hệ admin</option><option>không rõ</option><option>cấm</option></select></label>
+      <label>Loại<select id="f-type" onchange="render()"><option value="">Tất cả</option><option>nhóm</option><option>kênh</option></select></label>
+      <label>Hoạt động<select id="f-act" onchange="render()"><option value="">Tất cả</option><option value="active">Còn hoạt động (≤7 ngày)</option></select></label>
+      <label>Thành viên ≥<input id="f-mem" type="number" value="0" style="width:110px" oninput="render()"></label>
+      <label class="check"><input id="f-excl" type="checkbox" onchange="render()"> Hiện cả mục bị loại</label>
+      <span id="send-msg" class="muted"></span>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let rows = [], sortKey = "score", sortDir = -1, polling = null;
+const COLS = [
+  ["score","Điểm"],["title","Tên"],["type","Loại"],["members","Thành viên"],["online","Online"],
+  ["activity","Hoạt động"],["days_since_last_post","Ngày từ tin cuối"],["posts_per_day","Tin/ngày"],
+  ["ads_policy","Quảng cáo"],["about","Mô tả"]];
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function refresh() {
+  const s = await api("/api/status");
+  $("config-err").classList.toggle("hidden", s.configured);
+  if (!s.configured) { $("config-msg").textContent = s.error; return; }
+  $("login").classList.toggle("hidden", s.authorized);
+  $("search").classList.toggle("hidden", !s.authorized);
+  $("who").innerHTML = s.authorized ? `Đăng nhập: <b>${esc(s.me.name)}</b> ${s.me.username ? "@"+esc(s.me.username) : ""} · <a href="#" onclick="logout();return false">Đăng xuất</a>` : "";
+  if (s.authorized) showJob(s.job);
+}
+
+async function sendCode() {
+  $("login-msg").textContent = "";
+  try { await api("/api/login/send-code", {phone: $("phone").value}); $("step-code").classList.remove("hidden"); $("code").focus(); }
+  catch (e) { $("login-msg").textContent = e.message; }
+}
+async function verify() {
+  $("login-msg").textContent = "";
+  try {
+    const r = await api("/api/login/verify", {code: $("code").value, password: $("password").value});
+    if (r.need_password) { $("pw-wrap").classList.remove("hidden"); $("login-msg").textContent = "Tài khoản bật xác minh 2 lớp, nhập mật khẩu."; return; }
+    refresh();
+  } catch (e) { $("login-msg").textContent = e.message; }
+}
+async function logout() { if (confirm("Đăng xuất phiên Telegram trên tool này?")) { await api("/api/logout", {}); location.reload(); } }
+
+async function runSearch() {
+  const body = { keywords: $("keywords").value, type: $("type").value,
+    min_members: +$("min_members").value || 0, min_score: +$("min_score").value || 0,
+    sample: +$("sample").value || 0, no_details: $("no_details").checked, no_expand: $("no_expand").checked,
+    send_when_done: $("send_when_done").checked };
+  try { await api("/api/search", body); startPolling(); } catch (e) { alert(e.message); }
+}
+async function stopSearch() { await api("/api/search/stop", {}); }
+
+function startPolling() { if (!polling) polling = setInterval(poll, 1500); poll(); }
+async function poll() { showJob(await api("/api/job")); }
+
+async function showJob(j) {
+  if (j.report_to) { reportTo = j.report_to; $("btn-send").textContent = `Gửi các mục đang hiện về ${reportTo}`; }
+  const running = j.state === "running";
+  $("btn-run").disabled = running;
+  $("btn-stop").classList.toggle("hidden", !running);
+  $("job-status").textContent = {running:"Đang chạy…", done:`Xong, ${j.count}/${j.total} đạt bộ lọc`, error:"Có lỗi, xem log", idle:""}[j.state] || "";
+  if (j.logs.length) { $("log").classList.remove("hidden"); $("log").textContent = j.logs.join("\n"); $("log").scrollTop = 1e9; }
+  if (running) startPolling();
+  else {
+    if (polling) { clearInterval(polling); polling = null; }
+    if (j.state === "done" || j.count) { rows = await api("/api/results"); $("results").classList.remove("hidden"); render(); }
+  }
+}
+
+function adsTag(p) {
+  const cls = {"cho phép":"t-ok","trả phí/liên hệ admin":"t-paid","cấm":"t-bad"}[p] || "t-unk";
+  return `<span class="tag ${cls}">${esc(p)}</span>`;
+}
+function render() {
+  $("thead").innerHTML = COLS.map(([k,l]) => `<th onclick="sortBy('${k}')">${l}${sortKey===k ? (sortDir<0?" ▼":" ▲") : ""}</th>`).join("");
+  const t = $("f-text").value.toLowerCase(), ads = $("f-ads").value, typ = $("f-type").value,
+        act = $("f-act").value, mem = +$("f-mem").value || 0;
+  const list = rows.filter(r => ($("f-excl").checked || !r.excluded) &&
+      (!t || `${r.title} ${r.about} ${r.username}`.toLowerCase().includes(t)) &&
+      (!ads || r.ads_policy === ads) && (!typ || r.type === typ) && (r.members || 0) >= mem &&
+      (!act || (r.days_since_last_post != null && r.days_since_last_post <= 7)))
+    .sort((a, b) => { const x = a[sortKey] ?? -Infinity, y = b[sortKey] ?? -Infinity; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; });
+  $("count").textContent = `(${list.length}/${rows.length})`;
+  $("tbody").innerHTML = list.map(r => `<tr>
+    <td class="num">${r.score}</td>
+    <td><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title)}</a><br><span class="muted">@${esc(r.username)}</span>${r.scam_or_fake ? ' <span class="tag t-bad">SCAM/FAKE</span>' : ""}</td>
+    <td>${esc(r.type)}</td>
+    <td class="num">${(r.members||0).toLocaleString("vi-VN")}</td>
+    <td class="num">${r.online ?? ""}</td>
+    <td>${esc(r.activity)}</td>
+    <td class="num">${r.days_since_last_post ?? ""}</td>
+    <td class="num">${r.posts_per_day ?? ""}</td>
+    <td>${adsTag(r.ads_policy)}${r.ads_evidence ? `<br><span class="muted">${esc(r.ads_evidence)}</span>` : ""}</td>
+    <td class="about">${r.excluded ? `<span class="tag t-bad">Bị loại: ${esc(r.excluded)}</span><br>` : ""}${esc(r.about)}</td></tr>`).join("");
+  visible = list;
+}
+let visible = [], reportTo = "Saved Messages";
+async function sendTg() {
+  if (!visible.length) return alert("Không có mục nào đang hiện");
+  if (!confirm(`Gửi ${visible.length} link về ${reportTo} của anh?`)) return;
+  $("btn-send").disabled = true; $("send-msg").textContent = "Đang gửi…";
+  try { const r = await api("/api/send", {chat_ids: visible.map(x => x.chat_id), attach_file: true});
+        $("send-msg").textContent = `Đã gửi ${r.messages} tin + file Excel về ${r.to}.`; }
+  catch (e) { $("send-msg").textContent = "Lỗi: " + e.message; }
+  $("btn-send").disabled = false;
+}
+function sortBy(k) { sortDir = sortKey === k ? -sortDir : -1; sortKey = k; render(); }
+function dl(kind) { location.href = "/api/download/" + kind; }
+
+refresh().catch(e => { $("config-err").classList.remove("hidden"); $("config-msg").textContent = e.message; });
+</script>
+</body>
+</html>
