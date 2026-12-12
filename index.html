@@ -11,76 +11,16 @@
 <body>
 <header>
   <h1>Telegram Group Finder</h1>
-  <nav>
-    <button data-tab="guide">Hướng dẫn</button>
-    <button data-tab="login" id="nav-login">Đăng nhập</button>
-    <button data-tab="search" id="nav-search" disabled>Tìm kiếm</button>
-    <button data-tab="results" id="nav-results">Kết quả</button>
-  </nav>
-  <div id="who" class="muted"></div>
+  <a href="/guide.html" target="_blank" rel="noopener" class="muted">Hướng dẫn</a>
+  <div id="who" class="muted right"></div>
 </header>
 
 <main>
-<!-- ===================== HƯỚNG DẪN ===================== -->
-<section id="tab-guide" class="tab card">
-  <h2>Tool này làm gì?</h2>
-  <p>Tìm các <b>nhóm và kênh Telegram công khai</b> theo từ khóa (ví dụ "facebook ads"), rồi lập bảng: số thành viên, mức hoạt động, nhóm có cho đăng quảng cáo không. Tool <b>chỉ đọc</b>: không tham gia nhóm, không gửi tin vào nhóm. Anh có thể gửi danh sách kết quả về <b>Saved Messages</b> (Tin nhắn đã lưu) của chính mình.</p>
-
-  <div class="note">
-    <b>Dữ liệu của anh nằm ở đâu?</b> Toàn bộ tool chạy ngay trên trình duyệt này. Trình duyệt kết nối thẳng tới máy chủ Telegram.
-    API ID/Hash, số điện thoại, mã OTP, phiên đăng nhập và kết quả <b>chỉ lưu trong trình duyệt của anh</b>. Máy chủ của trang web chỉ gửi file giao diện, không nhận và không lưu bất kỳ dữ liệu nào.
-  </div>
-
-  <h2>Bước 1: Đăng ký API Telegram (làm một lần, khoảng 3 phút)</h2>
-  <ol>
-    <li>Mở <a href="https://my.telegram.org" target="_blank" rel="noopener noreferrer">my.telegram.org</a> trên máy tính.</li>
-    <li>Nhập số điện thoại Telegram dạng quốc tế, ví dụ <code>+84912345678</code>, bấm <i>Next</i>.</li>
-    <li>Telegram gửi một mã xác nhận <b>vào app Telegram</b> (không phải SMS). Nhập mã đó, bấm <i>Sign In</i>.</li>
-    <li>Chọn <b>API development tools</b>.</li>
-    <li>Điền form tạo ứng dụng:
-      <ul>
-        <li><b>App title</b>: tên tùy ý, ví dụ <code>Group Finder</code></li>
-        <li><b>Short name</b>: 5 đến 32 ký tự chữ/số, ví dụ <code>groupfinder01</code></li>
-        <li><b>URL</b>: có thể bỏ trống</li>
-        <li><b>Platform</b>: chọn <i>Web</i></li>
-        <li><b>Description</b>: mô tả ngắn, ví dụ <code>Tìm nhóm công khai</code></li>
-      </ul>
-      Bấm <i>Create application</i>.</li>
-    <li>Trang hiện ra <b>App api_id</b> (một dãy số) và <b>App api_hash</b> (dãy 32 ký tự). Chép hai giá trị này để dùng ở bước 2.</li>
-  </ol>
-  <p class="muted">Nếu bấm Create bị báo "ERROR", thường là do trình chặn quảng cáo hoặc VPN. Tắt chúng, đổi Short name khác rồi thử lại.</p>
-  <div class="note warn">
-    <b>Giữ bí mật api_hash và mã OTP.</b> Không gửi cho ai, kể cả người tự xưng là quản trị trang này. Telegram không bao giờ hỏi lại mã OTP qua tin nhắn.
-  </div>
-
-  <h2>Bước 2: Đăng nhập trên trang này</h2>
-  <ol>
-    <li>Sang tab <b>Đăng nhập</b>, nhập <i>API ID</i>, <i>API Hash</i> và số điện thoại (<code>+84…</code>), bấm <b>Gửi mã</b>.</li>
-    <li>Mở app Telegram, tin nhắn từ tài khoản <b>Telegram</b> chính thức sẽ có mã 5 chữ số. Nhập mã vào trang này.</li>
-    <li>Nếu tài khoản bật <b>xác minh 2 bước</b>, nhập thêm mật khẩu 2 bước.</li>
-  </ol>
-  <p>Telegram sẽ báo "đăng nhập mới từ Telegram Group Finder (web)". Đó là trang này. Anh có thể đăng xuất bất cứ lúc nào bằng nút <b>Đăng xuất</b>, hoặc trong app Telegram: <i>Cài đặt → Thiết bị</i>.</p>
-
-  <h2>Bước 3: Tìm và lọc</h2>
-  <p>Nhập từ khóa, bấm <b>Bắt đầu tìm</b>. Mỗi từ khóa Telegram chỉ trả khoảng vài chục kết quả, nên nhập nhiều cách gọi khác nhau để phủ rộng. Kết quả lọc được theo chính sách quảng cáo, mức hoạt động, số thành viên, rồi tải Excel/CSV hoặc gửi về Saved Messages.</p>
-
-  <div class="note warn">
-    <b>Khuyến nghị dùng tài khoản phụ.</b> Tool đã giãn tốc độ và tự dừng khi Telegram yêu cầu chờ quá lâu, nhưng tìm quá nhiều trong thời gian ngắn vẫn có thể bị giới hạn tạm thời. Không dùng danh sách này để spam: tự động join nhóm và gửi tin hàng loạt vi phạm điều khoản Telegram và dễ khiến tài khoản bị khóa.
-  </div>
-
-  <h2>Dùng danh sách thế nào cho hiệu quả</h2>
-  <ul>
-    <li><b>Nhóm "cho phép"</b>: vào bằng tay, đọc nội quy, đăng bài có giá trị kèm link bot của anh.</li>
-    <li><b>Nhóm/kênh "trả phí/liên hệ admin"</b>: nhắn admin mua bài ghim hoặc bài tài trợ.</li>
-    <li><b>Nhóm "cấm"</b>: đừng quảng cáo; tham gia trả lời câu hỏi để khách tự tìm đến.</li>
-    <li><b>Telegram Ads</b> (ads.telegram.org): chạy quảng cáo trong các kênh lớn, trỏ thẳng về bot.</li>
-  </ul>
-</section>
-
-<!-- ===================== ĐĂNG NHẬP ===================== -->
-<section id="tab-login" class="tab card hidden">
+<!-- Bước 1: đăng nhập (trang chủ) -->
+<section id="view-login" class="card narrow hidden">
   <h2>Đăng nhập Telegram</h2>
-  <p class="muted">Chưa có API ID/Hash? Xem tab <a href="#" data-goto="guide">Hướng dẫn</a>, bước 1.</p>
+  <p>Tìm nhóm và kênh Telegram công khai theo từ khóa. Tool chỉ đọc: không tham gia nhóm, không gửi tin vào nhóm. Mọi dữ liệu chỉ lưu trong trình duyệt của anh.</p>
+  <p>Chưa có API ID/Hash? <a href="/guide.html" target="_blank" rel="noopener">Xem hướng dẫn đăng ký (3 phút)</a>. Khuyến nghị dùng tài khoản Telegram phụ.</p>
   <div class="row" id="step-phone">
     <label>API ID<input id="api_id" inputmode="numeric" autocomplete="off" placeholder="12345678"></label>
     <label>API Hash<input id="api_hash" autocomplete="off" placeholder="32 ký tự" style="width:300px"></label>
@@ -100,8 +40,9 @@
   <p class="muted small">Bỏ tick "Ghi nhớ" nếu dùng máy tính chung: phiên sẽ mất khi đóng tab. Mọi thông tin chỉ nằm trong trình duyệt của anh.</p>
 </section>
 
-<!-- ===================== TÌM KIẾM ===================== -->
-<section id="tab-search" class="tab card hidden">
+<!-- Bước 2: tìm kiếm + kết quả ngay bên dưới -->
+<div id="view-app" class="hidden">
+<section id="search" class="card">
   <h2>Tìm nhóm/kênh</h2>
   <label>Từ khóa (mỗi dòng một từ, hoặc phân tách bằng dấu phẩy)
     <textarea id="keywords">facebook ads
@@ -126,8 +67,7 @@ chạy ads</textarea></label>
   <div id="log" class="hidden"></div>
 </section>
 
-<!-- ===================== KẾT QUẢ ===================== -->
-<section id="tab-results" class="tab card hidden">
+<section id="results" class="card hidden">
   <div class="row" style="justify-content:space-between; margin-bottom:12px">
     <h2 style="margin:0">Kết quả <span id="count" class="muted"></span></h2>
     <div class="row">
@@ -148,6 +88,7 @@ chạy ads</textarea></label>
   </div>
   <div class="table-wrap"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
 </section>
+</div>
 </main>
 <footer class="muted small">Chạy hoàn toàn trên trình duyệt · Không lưu dữ liệu trên máy chủ · <a href="#" id="btn-wipe">Xóa toàn bộ dữ liệu trên trình duyệt này</a></footer>
 <script type="module" src="/src/main.js"></script>

@@ -43,13 +43,15 @@ npm run dev      # mở http://localhost:5173
 
 ## Hướng dẫn cho người dùng
 
-Có sẵn trong tab **Hướng dẫn** trên web: đăng ký API ở my.telegram.org, nhập API ID/Hash + số điện thoại, nhập OTP (và mật khẩu 2 bước nếu có), cảnh báo dùng tài khoản phụ, cách dùng danh sách hợp lệ.
+Trang `/guide.html` (link "Hướng dẫn" trên trang chủ, mở tab mới): đăng ký API ở my.telegram.org, nhập API ID/Hash + số điện thoại, nhập OTP (và mật khẩu 2 bước nếu có), cảnh báo dùng tài khoản phụ, cách dùng danh sách hợp lệ.
 
 ## Cấu trúc
 
 | File | Vai trò |
 |---|---|
-| `index.html`, `src/style.css` | Giao diện + trang hướng dẫn |
+| `index.html` | Trang chủ: đăng nhập → tìm kiếm → kết quả (một luồng) |
+| `guide.html` | Trang hướng dẫn đăng ký API, mở ở tab mới |
+| `src/style.css` | Giao diện |
 | `src/main.js` | Điều khiển giao diện |
 | `src/tg.js` | Kết nối Telegram (đăng nhập, tìm, lấy chi tiết, gửi về Saved Messages) |
 | `src/core.js` | Chấm điểm liên quan, nhận diện chính sách quảng cáo |
